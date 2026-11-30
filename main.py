@@ -2,6 +2,8 @@ import array
 import json
 import math
 import os
+os.environ.setdefault("SDL_AUDIODRIVER", "android")
+os.environ.setdefault("PYGAME_HIDE_SUPPORT_PROMPT", "1")
 import random
 import tempfile
 import threading
