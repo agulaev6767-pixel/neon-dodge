@@ -1316,19 +1316,21 @@ def _safe_font(path, size):
 
 
 def get_font(base_size, scale):
-    if not pygame.font.get_init():
+    px = max(12, int(round(base_size * scale)))
+    cached = _FONT_CACHE.get(px)
+    if cached is not None:
+        return cached
+    f = None
+    try:
+        f = pygame.font.Font(None, px)
+    except Exception:
         try:
-            pygame.font.init()
+            f = pygame.font.SysFont(None, px)
         except Exception:
-            pass
-    px_size = max(14, int(round(base_size * max(0.75, scale))))
-    key = (FONT_PATH, px_size)
-    font = _FONT_CACHE.get(key)
-    if font is None:
-        font = _safe_font(FONT_PATH, px_size)
-        _trim_cache(_FONT_CACHE, 160, 40)
-        _FONT_CACHE[key] = font
-    return font
+            f = None
+    _FONT_CACHE[px] = f
+    return f
+
 
 
 def get_fitted_font(text, base_size, scale, max_w, min_size=13):
