@@ -5713,9 +5713,13 @@ def _init_pygame_and_screen():
     except Exception:
         pass
     clock = pygame.time.Clock()
-    screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
+    try:
+        screen = pygame.display.set_mode((0, 0))
+    except Exception:
+        screen = pygame.display.set_mode((540, 960))
     pygame.display.set_caption("NEON DODGE")
     init_audio()
+
 
 
 
@@ -6023,4 +6027,34 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except QuitRequested:
+        pass
+    except Exception as exc:
+        err_text = traceback.format_exc()
+        dbg(f"FATAL CRASH: {err_text}")
+        try:
+            if pygame.display.get_surface() is None:
+                pygame.init()
+                screen = pygame.display.set_mode((0, 0))
+            f_err = pygame.font.Font(None, 26)
+            lines = err_text.splitlines()[-18:]
+            while True:
+                for ev in pygame.event.get():
+                    if ev.type == pygame.QUIT:
+                        raise SystemExit
+                screen.fill((20, 10, 15))
+                y = 40
+                for ln in lines:
+                    surf = f_err.render(ln[:55], True, (255, 110, 110))
+                    screen.blit(surf, (16, y))
+                    y += 28
+                pygame.display.flip()
+        except Exception:
+            pass
+    finally:
+        try:
+            pygame.quit()
+        except Exception:
+            pass
